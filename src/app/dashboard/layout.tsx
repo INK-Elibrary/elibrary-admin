@@ -8,8 +8,8 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 
 export const metadata: Metadata = {
-  title: 'E-Library Norton Dashboard',
-  description: 'Admin dashboard for Norton University E-Library'
+  title: 'INK E-Library Dashboard',
+  description: 'Admin dashboard for INK E-Library'
 };
 
 export default async function DashboardLayout({

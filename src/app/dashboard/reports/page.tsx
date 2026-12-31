@@ -245,7 +245,7 @@ function ReportsPageContent() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `norton-elibrary-${type}-report-${date}.${format === "excel" ? "xlsx" : "pdf"}`;
+      anchor.download = `ink-elibrary-${type}-report-${date}.${format === "excel" ? "xlsx" : "pdf"}`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -330,7 +330,7 @@ function ReportsPageContent() {
         <section id="report-print-area" className="space-y-5">
           <div className="hidden print:block">
             <h1 className="text-2xl font-bold">
-              Norton E-Library — {definition.label} Report
+              INK E-Library — {definition.label} Report
             </h1>
             <p>
               {report?.filters.startDate as string} to{" "}

@@ -136,7 +136,7 @@ export default function TwoFactorCard() {
   };
 
   const downloadRecoveryCodes = () => {
-    const content = `E-Library NU — Recovery Codes\n${'='.repeat(35)}\nSave these codes in a safe place.\nEach code can only be used once.\n\n${recoveryCodes.join('\n')}\n`;
+    const content = `INK E-Library — Recovery Codes\n${'='.repeat(35)}\nSave these codes in a safe place.\nEach code can only be used once.\n\n${recoveryCodes.join('\n')}\n`;
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

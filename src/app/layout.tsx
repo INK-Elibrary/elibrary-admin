@@ -18,10 +18,10 @@ const META_THEME_COLORS = {
 };
 
 export const metadata: Metadata = {
-  title: 'E-Library Norton — Dashboard',
-  description: 'Norton University E-Library administration dashboard',
+  title: 'INK E-Library — Dashboard',
+  description: 'INK E-Library administration dashboard',
   icons: {
-    icon: '/logo.webp'
+    icon: '/ink-logo.png'
   }
 };
 

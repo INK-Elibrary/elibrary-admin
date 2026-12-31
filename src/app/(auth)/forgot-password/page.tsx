@@ -295,9 +295,9 @@ export default function ForgotPasswordPage() {
         {/* Branding */}
         <div className='text-center mb-8'>
           <div className='inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md mb-4 shadow-xl'>
-            <img src='logo.webp' alt='E-Library Norton' width={40} height={40} className='w-full h-full object-contain' />
+            <img src='ink-logo.png' alt='INK E-Library' width={40} height={40} className='w-full h-full object-contain' />
           </div>
-          <h1 className='text-3xl font-extrabold text-white tracking-tight'>E-Library NU</h1>
+          <h1 className='text-3xl font-extrabold text-white tracking-tight'>INK E-Library</h1>
           <p className='text-white/50 mt-1.5 text-sm flex items-center justify-center gap-1.5'>
             <GraduationCap className='w-3.5 h-3.5' />
             Admin &amp; Librarian Portal
@@ -349,7 +349,7 @@ export default function ForgotPasswordPage() {
                       required
                       autoFocus
                       type='email'
-                      placeholder='admin@norton.edu.kh'
+                      placeholder='admin@ink.edu.kh'
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={loading}
@@ -517,7 +517,7 @@ export default function ForgotPasswordPage() {
           )}
         </div>
 
-        <p className='text-center text-white/25 text-xs mt-6'>© {new Date().getFullYear()} Norton University · E-Library System</p>
+        <p className='text-center text-white/25 text-xs mt-6'>© {new Date().getFullYear()} Khmer New Generation Institute · E-Library System</p>
       </div>
     </div>
   );

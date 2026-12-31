@@ -219,9 +219,9 @@ export default function LoginPage() {
         {/* ── Branding ── */}
         <div className='text-center mb-8'>
           <div className='inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md mb-4 shadow-xl'>
-            <img src="/logo.webp" alt="E-Library Norton" width={40} height={40} className="w-full h-full object-contain" />
+            <img src="/ink-logo.png" alt="INK E-Library" width={40} height={40} className="w-full h-full object-contain" />
           </div>
-          <h1 className='text-3xl font-extrabold text-white tracking-tight'>E-Library NU</h1>
+          <h1 className='text-3xl font-extrabold text-white tracking-tight'>INK E-Library</h1>
           <p className='text-white/50 mt-1.5 text-sm flex items-center justify-center gap-1.5'>
             <GraduationCap className='w-3.5 h-3.5' />
             Admin &amp; Librarian Portal
@@ -323,7 +323,7 @@ export default function LoginPage() {
                   <Input
                     value={form.identifier}
                     onChange={(e) => setForm((p) => ({ ...p, identifier: e.target.value }))}
-                    placeholder='e.g. admin@norton.edu.kh'
+                    placeholder='e.g. admin@ink.edu.kh'
                     required
                     disabled={isLoggingIn}
                     className='bg-white/10 border-white/20 text-white placeholder:text-white/30 focus-visible:ring-white/30 focus-visible:border-white/40 h-10'
@@ -416,7 +416,7 @@ export default function LoginPage() {
         </div>
 
         <p className='text-center text-white/25 text-xs mt-6'>
-          © {new Date().getFullYear()} Norton University · E-Library System
+          © {new Date().getFullYear()} Khmer New Generation Institute · E-Library System
         </p>
       </div>
     </div>

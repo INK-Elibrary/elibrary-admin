@@ -49,11 +49,11 @@ export function OrgSwitcher() {
               size='lg'
               className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
             >
-              {/* Norton E-Library Logo */}
+              {/* INK E-Library Logo */}
               <div className='flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white'>
                 <Image
-                  src='/logo.webp'
-                  alt='Norton E-Library Logo'
+                  src='/ink-logo.png'
+                  alt='INK E-Library Logo'
                   width={32}
                   height={32}
                   className='size-full object-contain'
@@ -68,7 +68,7 @@ export function OrgSwitcher() {
                     : 'visible max-w-full opacity-100'
                 }`}
               >
-                <span className='truncate font-semibold'>Norton E-Library</span>
+                <span className='truncate font-semibold'>INK E-Library</span>
                 <span className='text-muted-foreground truncate text-xs capitalize'>
                   {roleLabel}
                 </span>
@@ -85,15 +85,15 @@ export function OrgSwitcher() {
             <DropdownMenuLabel className='flex items-center gap-2 p-2'>
               <div className='flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-white'>
                 <Image
-                  src='/logo.webp'
-                  alt='Norton E-Library Logo'
+                  src='/ink-logo.png'
+                  alt='INK E-Library Logo'
                   width={32}
                   height={32}
                   className='size-full object-contain'
                 />
               </div>
               <div className='flex flex-col'>
-                <span className='text-sm font-semibold'>Norton E-Library</span>
+                <span className='text-sm font-semibold'>INK E-Library</span>
                 <span className='text-muted-foreground text-xs capitalize'>
                   {roleLabel}
                 </span>
