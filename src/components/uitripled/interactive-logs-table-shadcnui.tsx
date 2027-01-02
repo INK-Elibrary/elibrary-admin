@@ -39,6 +39,16 @@ export interface InteractiveLog {
   type: string;
   metadata: Record<string, unknown> | null;
   timestamp: string;
+  actorId?: string | null;
+  actorRole?: string | null;
+  resourceType?: string;
+  resourceId?: string | null;
+  status?: "SUCCESS" | "FAILURE";
+  errorReason?: string | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  requestId?: string | null;
+  createdAt?: string;
 }
 
 interface InteractiveLogsTableProps {
@@ -49,6 +59,7 @@ interface InteractiveLogsTableProps {
   search: string;
   action: string;
   resourceType: string;
+  status: string;
   days: string;
   actions: readonly string[];
   resourceTypes: readonly string[];
@@ -58,6 +69,7 @@ interface InteractiveLogsTableProps {
   onSearchChange: (value: string) => void;
   onActionChange: (value: string) => void;
   onResourceTypeChange: (value: string) => void;
+  onStatusChange: (value: string) => void;
   onDaysChange: (value: string) => void;
   onPageChange: (page: number) => void;
   onReset: () => void;
@@ -71,28 +83,84 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
 function formatLabel(value: string) {
   return value
+    .toLowerCase()
     .replaceAll("_", " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w/g, (character) => character.toUpperCase())
+    .replace(/\b2fa\b/gi, "2FA")
+    .replace(/\botp\b/gi, "OTP")
+    .replace(/\boauth\b/gi, "OAuth")
+    .replace(/\bid\b/gi, "ID");
 }
 
-function getActionStyles(action: string) {
-  if (action.includes("deleted") || action.includes("failed")) {
+function getActionStyles(action: string, status?: "SUCCESS" | "FAILURE") {
+  const act = action.toLowerCase();
+  if (
+    status === "FAILURE" ||
+    act.includes("deleted") ||
+    act.includes("failed") ||
+    act.includes("locked") ||
+    act.includes("denied") ||
+    act.includes("revoked")
+  ) {
     return "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300";
   }
 
-  if (action.includes("created") || action === "uploaded") {
+  if (
+    act.includes("created") ||
+    act.includes("uploaded") ||
+    act.includes("granted") ||
+    act.includes("enabled") ||
+    act.includes("verified") ||
+    act.includes("completed") ||
+    act.includes("restored") ||
+    act.includes("success")
+  ) {
     return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300";
   }
 
-  if (action.includes("updated") || action.includes("pending")) {
+  if (
+    act.includes("updated") ||
+    act.includes("changed") ||
+    act.includes("pending") ||
+    act.includes("disabled") ||
+    act.includes("regenerated")
+  ) {
     return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300";
   }
 
-  if (action.startsWith("login")) {
+  if (
+    act.includes("login") ||
+    act.includes("logout") ||
+    act.includes("viewed") ||
+    act.includes("exported") ||
+    act.includes("register")
+  ) {
     return "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300";
   }
 
   return "border-border bg-muted/50 text-foreground";
+}
+
+function getStatusBadge(status?: "SUCCESS" | "FAILURE") {
+  const normalized = status === "FAILURE" ? "FAILURE" : "SUCCESS";
+  if (normalized === "FAILURE") {
+    return (
+      <Badge
+        variant="outline"
+        className="border-red-200 bg-red-50 text-[10px] text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+      >
+        Failure
+      </Badge>
+    );
+  }
+  return (
+    <Badge
+      variant="outline"
+      className="border-emerald-200 bg-emerald-50 text-[10px] text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+    >
+      Success
+    </Badge>
+  );
 }
 
 function getPageNumbers(currentPage: number, totalPages: number) {
@@ -153,18 +221,23 @@ function LogRow({
           </span>
         </span>
 
-        <span className="hidden min-w-0 md:block">
-          <Badge variant="outline" className={getActionStyles(log.action)}>
+        <span className="hidden min-w-0 flex-wrap items-center gap-1.5 md:flex">
+          <Badge
+            variant="outline"
+            className={getActionStyles(log.action, log.status)}
+          >
             {formatLabel(log.action)}
           </Badge>
+          {log.status === "FAILURE" && getStatusBadge(log.status)}
         </span>
 
         <span className="hidden min-w-0 md:block">
           <span className="block truncate text-sm font-medium">
-            {log.target || `${formatLabel(log.type)} activity`}
+            {log.target || `${formatLabel(log.resourceType || log.type)} activity`}
           </span>
-          <span className="text-muted-foreground mt-1 block text-xs">
-            {formatLabel(log.type)}
+          <span className="text-muted-foreground mt-1 block truncate text-xs">
+            {formatLabel(log.resourceType || log.type)}
+            {log.errorReason ? ` · ${log.errorReason}` : ""}
           </span>
         </span>
 
@@ -172,12 +245,16 @@ function LogRow({
           {dateFormatter.format(new Date(log.timestamp))}
         </time>
 
-        <span className="col-start-2 col-end-4 flex min-w-0 items-center gap-2 md:hidden">
-          <Badge variant="outline" className={getActionStyles(log.action)}>
+        <span className="col-start-2 col-end-4 flex min-w-0 flex-wrap items-center gap-2 md:hidden">
+          <Badge
+            variant="outline"
+            className={getActionStyles(log.action, log.status)}
+          >
             {formatLabel(log.action)}
           </Badge>
+          {log.status === "FAILURE" && getStatusBadge(log.status)}
           <span className="text-muted-foreground truncate text-xs">
-            {log.target || formatLabel(log.type)}
+            {log.target || formatLabel(log.resourceType || log.type)}
           </span>
         </span>
       </button>
@@ -199,7 +276,9 @@ function LogRow({
                 </p>
                 <p className="font-medium">{log.user.name}</p>
                 <p className="text-muted-foreground text-xs">
-                  {log.user.email || "No email"} · {formatLabel(log.user.role)}
+                  {log.user.email || "No email"} ·{" "}
+                  {formatLabel(log.actorRole || log.user.role)}
+                  {log.actorId ? ` · ID: ${log.actorId}` : ""}
                 </p>
               </div>
               <div>
@@ -207,19 +286,27 @@ function LogRow({
                   Date & time
                 </p>
                 <p>{dateFormatter.format(new Date(log.timestamp))}</p>
+                {log.createdAt && (
+                  <p className="text-muted-foreground font-mono text-[11px]">
+                    {log.createdAt}
+                  </p>
+                )}
               </div>
               <div>
                 <p className="text-muted-foreground mb-1 text-xs font-semibold tracking-wide uppercase">
-                  Event
+                  Event & status
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Badge
                     variant="outline"
-                    className={getActionStyles(log.action)}
+                    className={getActionStyles(log.action, log.status)}
                   >
                     {formatLabel(log.action)}
                   </Badge>
-                  <Badge variant="secondary">{formatLabel(log.type)}</Badge>
+                  <Badge variant="secondary">
+                    {formatLabel(log.resourceType || log.type)}
+                  </Badge>
+                  {getStatusBadge(log.status)}
                 </div>
               </div>
               <div>
@@ -227,11 +314,51 @@ function LogRow({
                   Target
                 </p>
                 <p className="break-words">{log.target || "—"}</p>
+                {log.resourceId && (
+                  <p className="text-muted-foreground font-mono text-[11px]">
+                    Resource ID: {log.resourceId}
+                  </p>
+                )}
               </div>
+              {log.errorReason && (
+                <div className="md:col-span-2">
+                  <p className="mb-1 text-xs font-semibold tracking-wide text-red-700 uppercase dark:text-red-400">
+                    Error reason
+                  </p>
+                  <p className="rounded-lg border border-red-200 bg-red-50/70 px-3 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
+                    {log.errorReason}
+                  </p>
+                </div>
+              )}
+              {(log.ipAddress || log.requestId || log.userAgent) && (
+                <div className="md:col-span-2">
+                  <p className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
+                    Request context
+                  </p>
+                  <div className="bg-background grid gap-2 rounded-lg border p-3 text-xs sm:grid-cols-2">
+                    <div>
+                      <span className="text-muted-foreground">IP Address: </span>
+                      <span className="font-mono">{log.ipAddress || "—"}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Request ID: </span>
+                      <span className="font-mono break-all">
+                        {log.requestId || "—"}
+                      </span>
+                    </div>
+                    {log.userAgent && (
+                      <div className="sm:col-span-2">
+                        <span className="text-muted-foreground">User-Agent: </span>
+                        <span className="break-words">{log.userAgent}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
               {log.metadata && Object.keys(log.metadata).length > 0 && (
                 <div className="md:col-span-2">
                   <p className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
-                    Metadata
+                    Metadata (sanitized)
                   </p>
                   <pre className="bg-background max-h-56 overflow-auto rounded-lg border p-3 text-xs whitespace-pre-wrap">
                     {JSON.stringify(log.metadata, null, 2)}
@@ -249,23 +376,27 @@ function LogRow({
 function FilterPanel({
   action,
   resourceType,
+  status,
   days,
   actions,
   resourceTypes,
   hasFilters,
   onActionChange,
   onResourceTypeChange,
+  onStatusChange,
   onDaysChange,
   onReset,
 }: Pick<
   InteractiveLogsTableProps,
   | "action"
   | "resourceType"
+  | "status"
   | "days"
   | "actions"
   | "resourceTypes"
   | "onActionChange"
   | "onResourceTypeChange"
+  | "onStatusChange"
   | "onDaysChange"
   | "onReset"
 > & {
@@ -322,6 +453,22 @@ function FilterPanel({
                 {value === "all" ? "All resources" : formatLabel(value)}
               </SelectItem>
             ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+          Status
+        </label>
+        <Select value={status} onValueChange={onStatusChange}>
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            <SelectItem value="SUCCESS">Success</SelectItem>
+            <SelectItem value="FAILURE">Failure</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -390,6 +537,7 @@ export function InteractiveLogsTable({
   search,
   action,
   resourceType,
+  status,
   days,
   actions,
   resourceTypes,
@@ -399,6 +547,7 @@ export function InteractiveLogsTable({
   onSearchChange,
   onActionChange,
   onResourceTypeChange,
+  onStatusChange,
   onDaysChange,
   onPageChange,
   onReset,
@@ -409,6 +558,7 @@ export function InteractiveLogsTable({
   const activeFilterCount =
     Number(action !== "all") +
     Number(resourceType !== "all") +
+    Number(status !== "all") +
     Number(days !== "30");
   const hasFilters = Boolean(search || activeFilterCount);
   const pages = getPageNumbers(page, totalPages);
@@ -420,6 +570,11 @@ export function InteractiveLogsTable({
 
   const updateResourceType = (value: string) => {
     onResourceTypeChange(value);
+    setExpandedId(null);
+  };
+
+  const updateStatus = (value: string) => {
+    onStatusChange(value);
     setExpandedId(null);
   };
 
@@ -458,7 +613,7 @@ export function InteractiveLogsTable({
             <Input
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
-              placeholder="Search user, email, action or target…"
+              placeholder="Search user, email, action, target, error or request ID…"
               className="pl-9"
             />
             {search && (
@@ -504,12 +659,14 @@ export function InteractiveLogsTable({
               <FilterPanel
                 action={action}
                 resourceType={resourceType}
+                status={status}
                 days={days}
                 actions={actions}
                 resourceTypes={resourceTypes}
                 hasFilters={hasFilters}
                 onActionChange={updateAction}
                 onResourceTypeChange={updateResourceType}
+                onStatusChange={updateStatus}
                 onDaysChange={updateDays}
                 onReset={onReset}
               />

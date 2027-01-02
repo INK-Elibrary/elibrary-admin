@@ -113,10 +113,30 @@ export function NotificationBell() {
     // Activity
     offs.push(
       on(EVENTS.ACTIVITY_NEW, (data: unknown) => {
-        const d = data as { activity?: { action?: string; targetType?: string; targetName?: string } };
+        const d = data as {
+          activity?: {
+            action?: string;
+            targetType?: string;
+            resourceType?: string;
+            targetName?: string;
+            status?: "SUCCESS" | "FAILURE";
+            errorReason?: string | null;
+          };
+        };
         const a = d.activity;
         if (!a) return;
-        push('activity', 'New Activity', `${a.action} ${a.targetType}: ${a.targetName ?? ''}`);
+        const actionLabel = (a.action ?? "event").toLowerCase().replaceAll("_", " ");
+        const resourceLabel = a.resourceType ?? a.targetType ?? "resource";
+        const isFailure = a.status === "FAILURE";
+        const detail = isFailure && a.errorReason
+          ? `${actionLabel} (${resourceLabel}): ${a.errorReason}`
+          : `${actionLabel} ${resourceLabel}${a.targetName ? `: ${a.targetName}` : ""}`;
+        push(
+          "activity",
+          isFailure ? "Security Alert" : "New Activity",
+          detail,
+        );
+        dispatch(api.util.invalidateTags([{ type: "Activity", id: "LIST" }]));
       }),
     );
 

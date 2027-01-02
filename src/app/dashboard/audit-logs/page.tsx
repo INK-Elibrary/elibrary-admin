@@ -13,23 +13,95 @@ const PAGE_SIZE = 10;
 
 const ACTIONS = [
   "all",
+  // Auth & security
+  "AUTH_LOGIN_SUCCESS",
+  "AUTH_LOGIN_FAILED",
+  "AUTH_LOGIN_2FA_PENDING",
+  "AUTH_LOGIN_2FA_SUCCESS",
+  "AUTH_LOGIN_2FA_FAILED",
+  "AUTH_OAUTH_LOGIN_SUCCESS",
+  "AUTH_OAUTH_LOGIN_FAILED",
+  "AUTH_LOGOUT",
+  "AUTH_ACCOUNT_LOCKED",
+  "AUTH_REGISTER",
+  "AUTH_REGISTER_FAILED",
+  "AUTH_TOKEN_REFRESH_FAILED",
+  "AUTH_PASSWORD_CHANGED",
+  "AUTH_PASSWORD_CHANGE_FAILED",
+  "AUTH_PASSWORD_RESET_OTP_REQUESTED",
+  "AUTH_PASSWORD_RESET_OTP_VERIFIED",
+  "AUTH_PASSWORD_RESET_OTP_FAILED",
+  "AUTH_PASSWORD_RESET_COMPLETED",
+  "AUTH_PASSWORD_RESET_FAILED",
+  "AUTH_2FA_SETUP_INITIATED",
+  "AUTH_2FA_ENABLED",
+  "AUTH_2FA_ENABLE_FAILED",
+  "AUTH_2FA_DISABLED",
+  "AUTH_2FA_DISABLE_FAILED",
+  "AUTH_2FA_RECOVERY_REGENERATED",
+  "AUTH_2FA_FACE_ENROLLED",
+  "AUTH_2FA_FACE_VERIFIED",
+  "AUTH_2FA_FACE_VERIFY_FAILED",
+  "AUTH_ACCESS_DENIED",
+  // Authorization & users
+  "USER_CREATED",
+  "USER_RESTORED",
+  "USER_UPDATED",
+  "USER_DELETED",
+  "USER_STATUS_CHANGED",
+  "USER_LIST_VIEWED",
+  "USER_PROFILE_VIEWED",
+  "USER_ROLE_UPDATED",
+  "USER_ADMIN_PRIVILEGE_GRANTED",
+  "USER_ADMIN_PRIVILEGE_REVOKED",
+  "USER_PERMISSIONS_UPDATED",
+  "ROLE_CREATED",
+  "ROLE_UPDATED",
+  "ROLE_DELETED",
+  "ROLE_PERMISSIONS_UPDATED",
+  "PERMISSION_CREATED",
+  "PERMISSION_UPDATED",
+  "PERMISSION_DELETED",
+  "PERMISSION_ROLES_UPDATED",
+  // Sensitive data & operations
+  "SETTING_VIEWED",
+  "SETTING_UPDATED",
+  "BOOK_CREATED",
+  "BOOK_UPDATED",
+  "BOOK_DELETED",
+  "BOOK_DOWNLOADS_VIEWED",
+  "FILE_UPLOADED",
+  "FILE_BULK_UPLOADED",
+  "FILE_DELETED",
+  "REPORT_VIEWED",
+  "DATA_EXPORTED",
+  "DOWNLOAD_HISTORY_VIEWED",
+  // Legacy actions (historical entries)
   "created",
   "updated",
   "deleted",
   "restored",
   "uploaded",
-  "view",
   "login",
   "login_2fa_pending",
   "feedback_submitted",
   "feedback_updated",
   "feedback_deleted",
+  "REPORT_EXPORTED",
 ] as const;
 
 const RESOURCE_TYPES = [
   "all",
-  "book",
+  "auth",
+  "authorization",
   "user",
+  "role",
+  "permission",
+  "setting",
+  "book",
+  "file",
+  "report",
+  "download",
   "category",
   "department",
   "material_type",
@@ -38,8 +110,6 @@ const RESOURCE_TYPES = [
   "publisher",
   "review",
   "feedback",
-  "role",
-  "permission",
 ] as const;
 
 export default function AuditLogsPage() {
@@ -50,6 +120,7 @@ export default function AuditLogsPage() {
   const [search, setSearch] = useState("");
   const [action, setAction] = useState("all");
   const [resourceType, setResourceType] = useState("all");
+  const [status, setStatus] = useState("all");
   const [days, setDays] = useState("30");
 
   useEffect(() => {
@@ -69,6 +140,7 @@ export default function AuditLogsPage() {
         search: search || undefined,
         action,
         type: resourceType,
+        status: status === "all" ? undefined : status,
         days,
       },
       { skip: !isAdmin, refetchOnMountOrArgChange: 30 },
@@ -84,6 +156,7 @@ export default function AuditLogsPage() {
     setSearch("");
     setAction("all");
     setResourceType("all");
+    setStatus("all");
     setDays("30");
     setPage(1);
   };
@@ -137,6 +210,7 @@ export default function AuditLogsPage() {
           search={searchInput}
           action={action}
           resourceType={resourceType}
+          status={status}
           days={days}
           actions={ACTIONS}
           resourceTypes={RESOURCE_TYPES}
@@ -150,6 +224,10 @@ export default function AuditLogsPage() {
           }}
           onResourceTypeChange={(value) => {
             setResourceType(value);
+            setPage(1);
+          }}
+          onStatusChange={(value) => {
+            setStatus(value);
             setPage(1);
           }}
           onDaysChange={(value) => {

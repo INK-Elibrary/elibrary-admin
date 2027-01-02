@@ -26,6 +26,8 @@ interface AuditOverviewLog {
   target: string | null;
   type: string;
   timestamp: string;
+  status?: "SUCCESS" | "FAILURE";
+  errorReason?: string | null;
 }
 
 interface AuditDashboardProps {
@@ -82,8 +84,13 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
 function formatLabel(value: string) {
   return value
+    .toLowerCase()
     .replaceAll("_", " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w/g, (character) => character.toUpperCase())
+    .replace(/\b2fa\b/gi, "2FA")
+    .replace(/\botp\b/gi, "OTP")
+    .replace(/\boauth\b/gi, "OAuth")
+    .replace(/\bid\b/gi, "ID");
 }
 
 function getCountItems(values: string[]): CountItem[] {
@@ -102,7 +109,21 @@ function formatTimestamp(timestamp: string) {
   return Number.isNaN(date.getTime()) ? timestamp : dateFormatter.format(date);
 }
 
-function MetricCard({ label, value, description, icon }: MetricCardProps) {
+interface MetricCardProps {
+  label: string;
+  value: string;
+  description: string;
+  icon: ReactNode;
+  tone?: "default" | "danger";
+}
+
+function MetricCard({
+  label,
+  value,
+  description,
+  icon,
+  tone = "default",
+}: MetricCardProps) {
   return (
     <motion.div
       variants={itemVariants}
@@ -114,10 +135,18 @@ function MetricCard({ label, value, description, icon }: MetricCardProps) {
         <div className="rounded-xl border border-border/40 bg-background/70 p-2.5 text-foreground/70">
           {icon}
         </div>
-        <CheckCircle2 className="size-4 text-emerald-500" />
+        {tone === "danger" ? (
+          <AlertCircle className="size-4 text-red-500" />
+        ) : (
+          <CheckCircle2 className="size-4 text-emerald-500" />
+        )}
       </div>
       <p className="text-sm font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
+      <p
+        className={`mt-1 text-3xl font-semibold tracking-tight ${
+          tone === "danger" ? "text-red-600 dark:text-red-400" : "text-foreground"
+        }`}
+      >
         {value}
       </p>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
@@ -209,6 +238,7 @@ export function AuditDashboard({
   const actorCount = new Set(logs.map((log) => log.user.email ?? log.user.name))
     .size;
   const resourceCount = new Set(logs.map((log) => log.type)).size;
+  const failedCount = logs.filter((log) => log.status === "FAILURE").length;
   const actionItems = getCountItems(logs.map((log) => log.action));
   const resourceItems = getCountItems(logs.map((log) => log.type));
   const latestLog = logs.reduce<AuditOverviewLog | null>((latest, log) => {
@@ -298,12 +328,13 @@ export function AuditDashboard({
             icon={<Database className="size-5" />}
           />
           <MetricCard
-            label="Visible records"
+            label="Failed events"
             value={
-              loadingInitialData ? "—" : numberFormatter.format(logs.length)
+              loadingInitialData ? "—" : numberFormatter.format(failedCount)
             }
-            description={`Page ${page} of ${Math.max(totalPages, 1)} in the current result set.`}
-            icon={<Activity className="size-5" />}
+            description={`Failed or denied actions on page ${page} of ${Math.max(totalPages, 1)}.`}
+            icon={<AlertCircle className="size-5" />}
+            tone={failedCount > 0 ? "danger" : "default"}
           />
           <MetricCard
             label="Active actors"
@@ -346,12 +377,29 @@ export function AuditDashboard({
                   <ShieldCheck className="size-7" />
                 </div>
                 <div>
-                  <p className="text-lg font-semibold text-foreground">
-                    {formatLabel(latestLog.action)}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-lg font-semibold text-foreground">
+                      {formatLabel(latestLog.action)}
+                    </p>
+                    <Badge
+                      variant="outline"
+                      className={
+                        latestLog.status === "FAILURE"
+                          ? "border-red-200 bg-red-50 text-[10px] text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+                          : "border-emerald-200 bg-emerald-50 text-[10px] text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      }
+                    >
+                      {latestLog.status === "FAILURE" ? "Failure" : "Success"}
+                    </Badge>
+                  </div>
                   <p className="mt-1 truncate text-sm text-muted-foreground">
                     {latestLog.target ?? formatLabel(latestLog.type)}
                   </p>
+                  {latestLog.errorReason && (
+                    <p className="mt-1 truncate text-xs text-red-600 dark:text-red-400">
+                      {latestLog.errorReason}
+                    </p>
+                  )}
                 </div>
                 <div className="border-t border-border/50 pt-4 text-xs text-muted-foreground">
                   <p className="font-medium text-foreground/75">

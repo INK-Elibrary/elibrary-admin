@@ -13,6 +13,16 @@ export interface AuditActivity {
   type: string;
   metadata: Record<string, unknown> | null;
   timestamp: string;
+  actorId?: string | null;
+  actorRole?: string | null;
+  resourceType?: string;
+  resourceId?: string | null;
+  status?: "SUCCESS" | "FAILURE";
+  errorReason?: string | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  requestId?: string | null;
+  createdAt?: string;
 }
 
 interface ActivitiesResponse {
@@ -34,6 +44,9 @@ interface GetActivitiesParams {
   search?: string;
   action?: string;
   type?: string;
+  status?: string;
+  resourceId?: string;
+  requestId?: string;
   days?: string;
 }
 

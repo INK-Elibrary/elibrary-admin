@@ -234,6 +234,28 @@ export function ReportControls(props: ReportControlsProps) {
                     <SelectContent>
                       <SelectItem value="all">All actions</SelectItem>
                       {[
+                        "AUTH_LOGIN_SUCCESS",
+                        "AUTH_LOGIN_FAILED",
+                        "AUTH_ACCOUNT_LOCKED",
+                        "AUTH_LOGOUT",
+                        "AUTH_PASSWORD_CHANGED",
+                        "AUTH_PASSWORD_RESET_COMPLETED",
+                        "AUTH_ACCESS_DENIED",
+                        "USER_CREATED",
+                        "USER_UPDATED",
+                        "USER_DELETED",
+                        "USER_ROLE_UPDATED",
+                        "USER_ADMIN_PRIVILEGE_GRANTED",
+                        "USER_ADMIN_PRIVILEGE_REVOKED",
+                        "USER_PERMISSIONS_UPDATED",
+                        "ROLE_PERMISSIONS_UPDATED",
+                        "SETTING_UPDATED",
+                        "BOOK_CREATED",
+                        "BOOK_UPDATED",
+                        "BOOK_DELETED",
+                        "FILE_BULK_UPLOADED",
+                        "FILE_DELETED",
+                        "DATA_EXPORTED",
                         "created",
                         "updated",
                         "deleted",
@@ -242,7 +264,7 @@ export function ReportControls(props: ReportControlsProps) {
                         "REPORT_EXPORTED",
                       ].map((action) => (
                         <SelectItem key={action} value={action}>
-                          {action.replaceAll("_", " ")}
+                          {action.toLowerCase().replaceAll("_", " ")}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -259,13 +281,18 @@ export function ReportControls(props: ReportControlsProps) {
                     <SelectContent>
                       <SelectItem value="all">All targets</SelectItem>
                       {[
-                        "book",
+                        "auth",
+                        "authorization",
                         "user",
-                        "review",
-                        "feedback",
                         "role",
                         "permission",
+                        "setting",
+                        "book",
+                        "file",
                         "report",
+                        "download",
+                        "review",
+                        "feedback",
                       ].map((type) => (
                         <SelectItem key={type} value={type}>
                           {type}
